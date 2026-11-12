@@ -18,4 +18,17 @@ ALTER TABLE ilac ALTER COLUMN kategori NVARCHAR(50) NULL;
 
 -- 7. Muayene Tablosu
 ALTER TABLE muayene ALTER COLUMN teshis NVARCHAR(200) NULL;
+
+
+DECLARE @sql NVARCHAR(MAX) = '';
+
+SELECT @sql += 'ALTER TABLE koy DROP CONSTRAINT ' + QUOTENAME(name) + ';'
+FROM sys.default_constraints
+WHERE parent_object_id = OBJECT_ID('koy') 
+  AND parent_column_id = COLUMNPROPERTY(OBJECT_ID('koy'), 'ilce', 'ColumnId');
+
+EXEC sp_executesql @sql;
+
+ALTER TABLE koy ALTER COLUMN ilce NVARCHAR(50) NULL;
+
 GO
