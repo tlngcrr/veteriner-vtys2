@@ -1,3 +1,5 @@
-config.txt
-*.env
-*.bak
+﻿bin/
+obj/
+.vs/
+*.user
+*.suo

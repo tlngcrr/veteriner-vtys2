@@ -1,0 +1,75 @@
+﻿@using System.Data
+@model DataTable
+@{
+    ViewData["Title"] = "Ana Panel";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3 border-start border-primary border-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1">Kayıtlı İlaç Çeşidi</h6>
+                    <h2 class="fw-bold mb-0">@ViewBag.ToplamIlac</h2>
+                </div>
+                <i class="bi bi-capsule fs-1 text-primary opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 border-start border-danger border-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1">Kritik Stok Uyarısı</h6>
+                    <h2 class="fw-bold text-danger mb-0">@ViewBag.KritikSayi</h2>
+                </div>
+                <i class="bi bi-exclamation-triangle-fill fs-1 text-danger opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 border-start border-success border-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1">Toplam Saha Muayenesi</h6>
+                    <h2 class="fw-bold text-success mb-0">@ViewBag.ToplamMuayene</h2>
+                </div>
+                <i class="bi bi-clipboard2-pulse fs-1 text-success opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-danger mb-0"><i class="bi bi-bell-fill me-2"></i>Kritik Stok Seviyesindeki İlaçlar</h5>
+        <a href="/Ilac/Index" class="btn btn-sm btn-outline-primary">Tüm Stokları Gör</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>İlaç Adı</th>
+                    <th>Barkod</th>
+                    <th>Kategori</th>
+                    <th>Mevcut Stok</th>
+                    <th>Kritik Eşik</th>
+                    <th>Son Kullanma Tarihi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (DataRow row in Model.Rows)
+                {
+                    <tr>
+                        <td class="fw-semibold">@row["ad"]</td>
+                        <td><code>@row["barkod"]</code></td>
+                        <td>@row["kategori"]</td>
+                        <td><span class="badge bg-danger">@row["stok_miktari"] Adet</span></td>
+                        <td>@row["kritik_stok"] Adet</td>
+                        <td>@Convert.ToDateTime(row["son_kullanma_tarihi"]).ToString("dd.MM.yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

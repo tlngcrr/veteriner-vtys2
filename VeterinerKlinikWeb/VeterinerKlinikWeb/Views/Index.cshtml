@@ -1,0 +1,62 @@
+﻿@using System.Data
+@model DataTable
+@{
+    ViewData["Title"] = "Barkodlu İlaç Satışı";
+    DataTable ilaclar = ViewBag.Ilaclar;
+}
+
+@if (TempData["Basari"] != null)
+{
+     <div class="alert alert-success">@TempData["Basari"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+     <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-upc-scan text-primary me-2"></i>Klinik İlaç Satışı</h5>
+            <form method="post" action="/Satis/SatisYap">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">İlaç / Barkod Seçimi</label>
+                    <select name="ilac_id" class="form-select" required>
+                        @foreach (DataRow r in ilaclar.Rows)
+                        {
+                            <option value="@r["ilac_id"]">[@r["barkod"]] @r["ad"] - @r["satis_fiyati"] ₺ (Stok: @r["stok_miktari"])</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Satış Adedi</label>
+                    <input type="number" name="adet" class="form-control" value="1" min="1" required />
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold"><i class="bi bi-cart-check me-2"></i>Satışı Tamamla & Stoktan Düş</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-receipt me-2"></i>Son Klinik Satış Kayıtları</h5>
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr><th>Fiş No</th><th>Tarih</th><th>İlaç</th><th>Adet</th><th>Toplam Tutar</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (DataRow row in Model.Rows)
+                    {
+                        <tr>
+                            <td>#@row["satis_id"]</td>
+                            <td>@Convert.ToDateTime(row["tarih"]).ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="fw-semibold">@row["ilac_adi"]</td>
+                            <td>@row["adet"]</td>
+                            <td class="fw-bold text-success">@row["toplam_tutar"] ₺</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

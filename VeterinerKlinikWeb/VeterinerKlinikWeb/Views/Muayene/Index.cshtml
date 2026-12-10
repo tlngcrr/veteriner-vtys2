@@ -1,0 +1,85 @@
+﻿@using System.Data
+@model DataTable
+@{
+    ViewData["Title"] = "Saha / Köy Muayene Yönetimi";
+    DataTable koyler = ViewBag.Koyler;
+    DataTable hayvanlar = ViewBag.Hayvanlar;
+    DataTable ilaclar = ViewBag.Ilaclar;
+}
+
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Yeni Saha Muayene ve Reçete Kaydı</h5>
+    <form method="post" action="/Muayene/Kaydet" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Ziyaret Edilen Köy</label>
+            <select name="koy_id" class="form-select" required>
+                @foreach (DataRow k in koyler.Rows)
+                {
+                    <option value="@k["koy_id"]">@k["koy_adi"] (@k["ilce"])</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Hayvan & Sahibi</label>
+            <select name="hayvan_id" class="form-select" required>
+                @foreach (DataRow h in hayvanlar.Rows)
+                {
+                    <option value="@h["hayvan_id"]">@h["tur"] (@h["kupe_no"]) - @h["sahip"]</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Konulan Teşhis</label>
+            <input type="text" name="teshis" class="form-control" placeholder="Örn: Şap, Mastitis, Parazit..." required />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Muayene Hizmet Ücreti (₺)</label>
+            <input type="number" step="0.01" name="muayene_ucreti" class="form-control" value="500" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Uygulanan Reçeteli İlaç (Opsiyonel)</label>
+            <select name="ilac_id" class="form-select">
+                <option value="">-- İlaç Kullanılmadı --</option>
+                @foreach (DataRow i in ilaclar.Rows)
+                {
+                    <option value="@i["ilac_id"]">@i["ad"] (@i["satis_fiyati"] ₺ - Stok: @i["stok_miktari"])</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-bold">İlaç Adedi</label>
+            <input type="number" name="adet" class="form-control" value="1" min="1" />
+        </div>
+        <div class="col-md-6 d-flex align-items-end justify-content-end">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Muayeneyi Kaydet</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-journal-medical me-2"></i>Son Saha Muayene Kayıtları</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr><th>Tarih</th><th>Köy</th><th>Hayvan Sahibi</th><th>Hayvan / Küpe</th><th>Teşhis</th><th>Muayene</th><th>İlaç Tutarı</th><th>Toplam</th></tr>
+            </thead>
+            <tbody>
+                @foreach (DataRow m in Model.Rows)
+                {
+                    decimal mUcret = Convert.ToDecimal(m["muayene_ucreti"]);
+                    decimal iUcret = Convert.ToDecimal(m["ilac_tutari"]);
+                    <tr>
+                        <td>@Convert.ToDateTime(m["tarih"]).ToString("dd.MM.yyyy")</td>
+                        <td class="fw-semibold">@m["koy_adi"]</td>
+                        <td>@m["ad_soyad"]</td>
+                        <td>@m["tur"] (<code>@m["kupe_no"]</code>)</td>
+                        <td>@m["teshis"]</td>
+                        <td>@mUcret ₺</td>
+                        <td>@iUcret ₺</td>
+                        <td class="fw-bold text-primary">@(mUcret + iUcret) ₺</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
