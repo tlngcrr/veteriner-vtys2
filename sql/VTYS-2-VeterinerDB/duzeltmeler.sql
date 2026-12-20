@@ -51,4 +51,31 @@ ALTER TABLE ilac ADD CONSTRAINT CHK_ilac_fiyat CHECK (alis_fiyati >= 0 AND satis
 ALTER TABLE satis_detay ADD CONSTRAINT CHK_satis_detay_adet CHECK (adet > 0);
 ALTER TABLE muayene_ilac ADD CONSTRAINT CHK_muayene_ilac_adet CHECK (adet > 0);
 
+ALTER TABLE koy
+ADD il NVARCHAR(50),
+	kapino NVARCHAR(6);
+EXEC sp_rename 'koy.koy_adi', 'köy', 'COLUMN';
+
+UPDATE koy
+SET il = 'Muş',
+    kapino = '01'
+WHERE koy_id = 1;
+
+UPDATE koy
+SET il = 'Muş',
+    kapino = '02'
+WHERE koy_id = 2;
+
+UPDATE koy
+SET il = 'Muş',
+    kapino = '03'
+WHERE koy_id = 3;
+
+UPDATE koy
+SET il = 'Muş',
+    kapino = '04'
+WHERE koy_id = 4;
+
+GO
+
 GO
