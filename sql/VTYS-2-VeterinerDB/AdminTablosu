@@ -1,0 +1,18 @@
+USE db89425
+GO
+CREATE TABLE Admin (
+Id INT IDENTITY(1,1) PRIMARY KEY,
+Kullanici_Adi NVARCHAR(50) NOT NULL UNIQUE,
+Sifre_Hash VARBINARY(64) NOT NULL,
+Salt UNIQUEIDENTIFIER NOT NULL
+)
+DECLARE @KullaniciAdi NVARCHAR(50) = 'Admin';
+DECLARE @Sifre NVARCHAR(100) = 'Admin_123';
+DECLARE @Salt UNIQUEIDENTIFIER = NEWID();
+
+INSERT INTO Admin (Kullanici_Adi, Sifre_Hash, Salt)
+VALUES (
+    @KullaniciAdi,
+    HASHBYTES('SHA2_512', @Sifre + CAST(@Salt AS NVARCHAR(36))),
+    @Salt
+);
