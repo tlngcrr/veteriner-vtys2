@@ -1,0 +1,98 @@
+@model List<HayvanSahibi>
+@{
+    ViewData["Title"] = "Hayvan Sahipleri";
+    var koyler = ViewBag.Koyler as List<Koy> ?? new List<Koy>();
+}
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Basari"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Hata"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-person-plus-fill text-primary me-2"></i>Yeni Hayvan Sahibi Ekle</h5>
+    <form asp-action="Ekle" method="post" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Ad Soyad</label>
+            <input type="text" name="AdSoyad" class="form-control" placeholder="Ad Soyad" maxlength="100" required />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Telefon</label>
+            <input type="text" name="Telefon" class="form-control" placeholder="05xx xxx xx xx" maxlength="15" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Köy</label>
+            <select name="KoyId" class="form-select">
+                <option value="">-- Köy Seçiniz --</option>
+                @foreach (var koy in koyler)
+                {
+                    <option value="@koy.KoyId">@koy.KoyAdi (@(koy.Ilce ?? "-"))</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-success w-100"><i class="bi bi-save me-1"></i>Kaydet</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold mb-0"><i class="bi bi-people me-2"></i>Kayıtlı Hayvan Sahipleri</h5>
+        <form asp-action="Index" method="get" class="d-flex" style="width: 300px;">
+            <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm me-2" placeholder="Ad, telefon veya köy..." />
+            <button type="submit" class="btn btn-sm btn-primary">Ara</button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Ad Soyad</th>
+                    <th>Telefon</th>
+                    <th>Köy</th>
+                    <th>Hayvan Sayısı</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-3">Kayıtlı hayvan sahibi bulunamadı.</td></tr>
+                }
+                else
+                {
+                    @foreach (var sahip in Model)
+                    {
+                        <tr>
+                            <td>@sahip.SahibId</td>
+                            <td class="fw-bold">@sahip.AdSoyad</td>
+                            <td>@(sahip.Telefon ?? "-")</td>
+                            <td>@(sahip.Koy != null ? $"{sahip.Koy.KoyAdi} ({sahip.Koy.Ilce ?? "-"})" : "-")</td>
+                            <td><span class="badge bg-primary">@sahip.Hayvans.Count</span></td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a asp-action="Duzenle" asp-route-id="@sahip.SahibId" class="btn btn-sm btn-outline-primary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="Sil" asp-route-id="@sahip.SahibId" method="post" onsubmit="return confirm('Bu hayvan sahibini silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

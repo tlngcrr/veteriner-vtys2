@@ -1,0 +1,128 @@
+﻿@model List<Muayene>
+@{
+    ViewData["Title"] = "Saha / Köy Muayene Yönetimi";
+    var koyler = ViewBag.Koyler as List<Koy> ?? new List<Koy>();
+    var hayvanlar = ViewBag.Hayvanlar as List<Hayvan> ?? new List<Hayvan>();
+    var ilaclar = ViewBag.Ilaclar as List<Ilac> ?? new List<Ilac>();
+}
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Basari"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Hata"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Yeni Saha Muayene ve Reçete Kaydı</h5>
+    <form asp-controller="Muayene" asp-action="Kaydet" method="post" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Ziyaret Edilen Köy</label>
+            <select name="koyId" class="form-select" required>
+                @foreach (var k in koyler)
+                {
+                    <option value="@k.KoyId">@k.KoyAdi (@(k.Ilce ?? "-"))</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Hayvan & Sahibi</label>
+            <select name="hayvanId" class="form-select" required>
+                @foreach (var h in hayvanlar)
+                {
+                    <option value="@h.HayvanId">@h.Tur (@(h.KupeNo ?? "-")) - @(h.Sahib?.AdSoyad ?? "-")</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Konulan Teşhis</label>
+            <input type="text" name="teshis" class="form-control" placeholder="Örn: Şap, Mastitis, Parazit..." maxlength="200" required />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Muayene Hizmet Ücreti (₺)</label>
+            <input type="number" step="0.01" name="muayeneUcreti" class="form-control" value="500" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Uygulanan Reçeteli İlaç (Opsiyonel)</label>
+            <select name="ilacId" class="form-select">
+                <option value="">-- İlaç Kullanılmadı --</option>
+                @foreach (var i in ilaclar)
+                {
+                    <option value="@i.IlacId">@i.Ad (@((i.SatisFiyati ?? 0).ToString("N2")) ₺ - Stok: @i.StokMiktari)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-bold">İlaç Adedi</label>
+            <input type="number" name="adet" class="form-control" value="1" min="1" />
+        </div>
+        <div class="col-md-6 d-flex align-items-end justify-content-end">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Muayeneyi Kaydet</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-journal-medical me-2"></i>Son Saha Muayene Kayıtları</h5>
+        <a asp-controller="MuayeneIlac" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tüm Reçete İlaçları</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tarih</th>
+                    <th>Köy</th>
+                    <th>Hayvan Sahibi</th>
+                    <th>Hayvan / Küpe</th>
+                    <th>Teşhis</th>
+                    <th>Muayene</th>
+                    <th>İlaç Tutarı</th>
+                    <th>Toplam</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-3">Kayıtlı muayene bulunamadı.</td></tr>
+                }
+                else
+                {
+                    @foreach (var m in Model)
+                    {
+                        var mUcret = m.MuayeneUcreti ?? 0m;
+                        var iUcret = m.MuayeneIlacs.Sum(mi => mi.Ucret);
+                        <tr>
+                            <td>@(m.Tarih?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td class="fw-semibold">@(m.Koy?.KoyAdi ?? "-")</td>
+                            <td>@(m.Hayvan?.Sahib?.AdSoyad ?? "-")</td>
+                            <td>@(m.Hayvan?.Tur ?? "-") (<code>@(m.Hayvan?.KupeNo ?? "-")</code>)</td>
+                            <td>@(m.Teshis ?? "-")</td>
+                            <td>@mUcret.ToString("N2") ₺</td>
+                            <td>@iUcret.ToString("N2") ₺</td>
+                            <td class="fw-bold text-primary">@((mUcret + iUcret).ToString("N2")) ₺</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a asp-action="Detay" asp-route-id="@m.MuayeneId" class="btn btn-sm btn-outline-info" title="Detay & Reçete"><i class="bi bi-eye"></i></a>
+                                    <a asp-action="Duzenle" asp-route-id="@m.MuayeneId" class="btn btn-sm btn-outline-primary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="Sil" asp-route-id="@m.MuayeneId" method="post" onsubmit="return confirm('Muayene kaydını silmek ve reçetedeki ilaç stoklarını iade etmek istiyor musunuz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+@model Hayvan
+@{
+    ViewData["Title"] = "Hayvan Düzenle";
+    var sahipler = ViewBag.Sahipler as List<HayvanSahibi> ?? new List<HayvanSahibi>();
+}
+
+<div class="card p-4 mx-auto" style="max-width: 650px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-pencil-square text-primary me-2"></i>Hayvan Düzenle (#@Model.HayvanId)</h5>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Listeye Dön</a>
+    </div>
+
+    @if (ViewBag.Hata != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Hata</div>
+    }
+
+    <form asp-action="Duzenle" asp-route-id="@Model.HayvanId" method="post" class="row g-3">
+        <input type="hidden" asp-for="HayvanId" />
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Tür</label>
+            <input type="text" asp-for="Tur" class="form-control" maxlength="50" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Küpe No</label>
+            <input type="text" asp-for="KupeNo" class="form-control" maxlength="50" />
+        </div>
+        <div class="col-12">
+            <label class="form-label fw-semibold">Hayvan Sahibi</label>
+            <select asp-for="SahibId" class="form-select">
+                <option value="">-- Sahip Seçiniz --</option>
+                @foreach (var s in sahipler)
+                {
+                    <option value="@s.SahibId">@s.AdSoyad (@(s.Koy?.KoyAdi ?? "Köy Yok"))</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 text-end">
+            <a asp-action="Index" class="btn btn-secondary me-2">İptal</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Kaydet</button>
+        </div>
+    </form>
+</div>

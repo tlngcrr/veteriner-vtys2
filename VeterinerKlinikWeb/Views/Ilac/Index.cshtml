@@ -1,0 +1,130 @@
+﻿@model List<Ilac>
+@{
+    ViewData["Title"] = "İlaç ve Stok Yönetimi";
+}
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Basari"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Hata"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Yeni İlaç Ekle</h5>
+    <form asp-controller="Ilac" asp-action="Ekle" method="post" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">İlaç Adı</label>
+            <input type="text" name="Ad" class="form-control" placeholder="İlaç Adı" maxlength="100" required />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-bold">Barkod</label>
+            <input type="text" name="Barkod" class="form-control" placeholder="Barkod" maxlength="50" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-bold">Kategori</label>
+            <input type="text" name="Kategori" class="form-control" placeholder="Antibiyotik..." maxlength="50" />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label small fw-bold">Alış ₺</label>
+            <input type="number" step="0.01" name="AlisFiyati" class="form-control" placeholder="0.00" required />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label small fw-bold">Satış ₺</label>
+            <input type="number" step="0.01" name="SatisFiyati" class="form-control" placeholder="0.00" required />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label small fw-bold">Stok</label>
+            <input type="number" name="StokMiktari" class="form-control" value="0" min="0" required />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label small fw-bold">Kritik</label>
+            <input type="number" name="KritikStok" class="form-control" value="5" min="0" />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label small fw-bold">SKT</label>
+            <input type="date" name="SonKullanmaTarihi" class="form-control" />
+        </div>
+        <div class="col-12 text-end">
+            <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i>İlacı Kaydet</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold mb-0"><i class="bi bi-list-ul me-2"></i>İlaç Stok Listesi</h5>
+        <form asp-controller="Ilac" asp-action="Index" method="get" class="d-flex" style="width: 320px;">
+            <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm me-2" placeholder="İlaç adı veya barkod..." />
+            <button type="submit" class="btn btn-sm btn-primary">Ara</button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>İlaç Adı</th>
+                    <th>Barkod</th>
+                    <th>Kategori</th>
+                    <th>Alış</th>
+                    <th>Satış</th>
+                    <th>Stok</th>
+                    <th>SKT</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-3">Kayıtlı ilaç bulunamadı.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var ilac in Model)
+                    {
+                        var kritik = ilac.KritikStok ?? 5;
+                        <tr>
+                            <td>@ilac.IlacId</td>
+                            <td class="fw-bold">@ilac.Ad</td>
+                            <td><code>@(ilac.Barkod ?? "-")</code></td>
+                            <td>@(ilac.Kategori ?? "-")</td>
+                            <td>@(ilac.AlisFiyati?.ToString("N2") ?? "-") ₺</td>
+                            <td>@(ilac.SatisFiyati?.ToString("N2") ?? "-") ₺</td>
+                            <td>
+                                <span class="badge @(ilac.StokMiktari <= kritik ? "bg-danger" : "bg-success")">@ilac.StokMiktari Adet</span>
+                            </td>
+                            <td>@(ilac.SonKullanmaTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td>
+                                <div class="d-flex gap-1 align-items-center">
+                                    <form asp-controller="Ilac" asp-action="StokArtir" method="post" class="d-flex">
+                                        <input type="hidden" name="ilacId" value="@ilac.IlacId" />
+                                        <input type="number" name="eklenecekAdet" value="10" min="1" class="form-control form-control-sm" style="width:60px;" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success ms-1" title="Stok Ekle">+Stok</button>
+                                    </form>
+                                    <a asp-controller="Ilac" asp-action="Duzenle" asp-route-id="@ilac.IlacId" class="btn btn-sm btn-outline-primary" title="Düzenle">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-controller="Ilac" asp-action="Sil" method="post" onsubmit="return confirm('Bu ilacı silmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="ilacId" value="@ilac.IlacId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

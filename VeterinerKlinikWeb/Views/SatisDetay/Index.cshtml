@@ -1,0 +1,127 @@
+@model List<SatisDetay>
+@{
+    ViewData["Title"] = "Satış Detayları";
+    var satislar = ViewBag.Satislar as List<Sati> ?? new List<Sati>();
+    var ilaclar = ViewBag.Ilaclar as List<Ilac> ?? new List<Ilac>();
+}
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Basari"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Hata"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Satış Fişine İlaç Kalemi Ekle</h5>
+    <form asp-action="Ekle" method="post" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Satış Fişi</label>
+            <select name="satisId" class="form-select" required>
+                @foreach (var s in satislar)
+                {
+                    <option value="@s.SatisId" selected="@(ViewBag.SeciliSatisId != null && (int)ViewBag.SeciliSatisId == s.SatisId)">
+                        #@s.SatisId - @(s.Tarih?.ToString("dd.MM.yyyy HH:mm") ?? "-") (@((s.ToplamTutar ?? 0).ToString("N2")) ₺)
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">İlaç</label>
+            <select name="ilacId" class="form-select" required>
+                @foreach (var ilac in ilaclar)
+                {
+                    <option value="@ilac.IlacId">@ilac.Ad (@((ilac.SatisFiyati ?? 0).ToString("N2")) ₺ - Stok: @ilac.StokMiktari)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-1">
+            <label class="form-label small fw-bold">Adet</label>
+            <input type="number" name="adet" class="form-control" value="1" min="1" required />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-bold">Birim Fiyat (boş=oto)</label>
+            <input type="number" step="0.01" name="birimFiyat" class="form-control" placeholder="Otomatik" />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-success w-100"><i class="bi bi-save me-1"></i>Ekle</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold mb-0"><i class="bi bi-receipt-cutoff me-2"></i>Tüm Satış Kalemleri</h5>
+        <form asp-action="Index" method="get" class="d-flex gap-2">
+            <input type="number" name="satisId" value="@ViewBag.SeciliSatisId" class="form-control form-control-sm" placeholder="Fiş No filtrele..." style="width: 160px;" />
+            <button type="submit" class="btn btn-sm btn-primary">Filtrele</button>
+            @if (ViewBag.SeciliSatisId != null)
+            {
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Tümü</a>
+            }
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Satış Fişi</th>
+                    <th>İlaç</th>
+                    <th>Adet</th>
+                    <th>Birim Fiyat</th>
+                    <th>Ara Toplam</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-3">Kayıtlı satış detayı bulunamadı.</td></tr>
+                }
+                else
+                {
+                    @foreach (var sd in Model)
+                    {
+                        <tr>
+                            <td>@sd.SatisDetayId</td>
+                            <td>
+                                @if (sd.SatisId.HasValue)
+                                {
+                                    <a asp-controller="Satis" asp-action="Detay" asp-route-id="@sd.SatisId" class="text-decoration-none fw-semibold">
+                                        #@sd.SatisId
+                                    </a>
+                                    <span class="text-muted small">(@(sd.Satis?.Tarih?.ToString("dd.MM.yyyy") ?? "-"))</span>
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
+                            </td>
+                            <td class="fw-bold">@(sd.Ilac?.Ad ?? "-")</td>
+                            <td>@sd.Adet</td>
+                            <td>@sd.BirimFiyat.ToString("N2") ₺</td>
+                            <td class="fw-bold text-success">@((sd.Adet * sd.BirimFiyat).ToString("N2")) ₺</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a asp-action="Duzenle" asp-route-id="@sd.SatisDetayId" class="btn btn-sm btn-outline-primary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="Sil" asp-route-id="@sd.SatisDetayId" method="post" onsubmit="return confirm('Satış kalemini silmek ve stoğu iade etmek istiyor musunuz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

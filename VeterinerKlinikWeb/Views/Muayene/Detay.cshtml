@@ -1,0 +1,104 @@
+@model Muayene
+@{
+    ViewData["Title"] = $"Muayene Detayı #{Model.MuayeneId}";
+    var ilaclar = ViewBag.Ilaclar as List<Ilac> ?? new List<Ilac>();
+    var ilacToplam = Model.MuayeneIlacs.Sum(mi => mi.Ucret);
+    var mUcret = Model.MuayeneUcreti ?? 0m;
+}
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Basari"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Hata"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-clipboard2-pulse text-danger me-2"></i>Muayene Kaydı #@Model.MuayeneId</h5>
+        <div class="d-flex gap-2">
+            <a asp-action="Duzenle" asp-route-id="@Model.MuayeneId" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil me-1"></i>Düzenle</a>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Listeye Dön</a>
+        </div>
+    </div>
+    <div class="row g-2">
+        <div class="col-md-4"><strong>Tarih:</strong> @(Model.Tarih?.ToString("dd.MM.yyyy HH:mm") ?? "-")</div>
+        <div class="col-md-4"><strong>Köy:</strong> @(Model.Koy?.KoyAdi ?? "-")</div>
+        <div class="col-md-4"><strong>Hayvan:</strong> @(Model.Hayvan?.Tur ?? "-") (<code>@(Model.Hayvan?.KupeNo ?? "-")</code>)</div>
+        <div class="col-md-4"><strong>Sahibi:</strong> @(Model.Hayvan?.Sahib?.AdSoyad ?? "-")</div>
+        <div class="col-md-4"><strong>Teşhis:</strong> @(Model.Teshis ?? "-")</div>
+        <div class="col-md-4"><strong>Genel Toplam:</strong> <span class="fw-bold text-primary">@((mUcret + ilacToplam).ToString("N2")) ₺</span></div>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle text-success me-2"></i>Reçeteye İlaç Ekle</h6>
+    <form asp-controller="MuayeneIlac" asp-action="Ekle" method="post" class="row g-3">
+        <input type="hidden" name="muayeneId" value="@Model.MuayeneId" />
+        <input type="hidden" name="returnUrl" value="MuayeneDetay" />
+        <div class="col-md-5">
+            <select name="ilacId" class="form-select" required>
+                @foreach (var ilac in ilaclar)
+                {
+                    <option value="@ilac.IlacId">@ilac.Ad (@((ilac.SatisFiyati ?? 0).ToString("N2")) ₺ - Stok: @ilac.StokMiktari)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="adet" class="form-control" value="1" min="1" placeholder="Adet" required />
+        </div>
+        <div class="col-md-3">
+            <input type="number" step="0.01" name="ucret" class="form-control" placeholder="Toplam Ücret (boş=otomatik)" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-success w-100"><i class="bi bi-plus-lg me-1"></i>Ekle</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-capsule me-2"></i>Kullanılan Reçete İlaçları</h6>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>İlaç</th><th>Adet</th><th>Ücret</th><th>İşlemler</th></tr>
+            </thead>
+            <tbody>
+                @if (!Model.MuayeneIlacs.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-3">Bu muayenede ilaç kullanılmamış.</td></tr>
+                }
+                else
+                {
+                    @foreach (var mi in Model.MuayeneIlacs)
+                    {
+                        <tr>
+                            <td>@mi.MuayeneIlacId</td>
+                            <td class="fw-semibold">@(mi.Ilac?.Ad ?? "-")</td>
+                            <td>@mi.Adet</td>
+                            <td class="fw-bold text-success">@mi.Ucret.ToString("N2") ₺</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a asp-controller="MuayeneIlac" asp-action="Duzenle" asp-route-id="@mi.MuayeneIlacId" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                    <form asp-controller="MuayeneIlac" asp-action="Sil" method="post" onsubmit="return confirm('Bu ilacı reçeteden silmek ve stoğu iade etmek istiyor musunuz?');">
+                                        <input type="hidden" name="id" value="@mi.MuayeneIlacId" />
+                                        <input type="hidden" name="returnUrl" value="MuayeneDetay" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

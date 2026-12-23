@@ -1,0 +1,53 @@
+@using System.Globalization
+@model MuayeneIlac
+@{
+    ViewData["Title"] = $"Reçete İlaç Düzenle #{Model.MuayeneIlacId}";
+    var muayeneler = ViewBag.Muayeneler as List<Muayene> ?? new List<Muayene>();
+    var ilaclar = ViewBag.Ilaclar as List<Ilac> ?? new List<Ilac>();
+}
+
+<div class="card p-4 mx-auto" style="max-width: 700px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-pencil-square text-primary me-2"></i>Reçete İlaç Düzenle (#@Model.MuayeneIlacId)</h5>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Listeye Dön</a>
+    </div>
+
+    @if (ViewBag.Hata != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Hata</div>
+    }
+
+    <form asp-action="Duzenle" asp-route-id="@Model.MuayeneIlacId" method="post" class="row g-3">
+        <input type="hidden" asp-for="MuayeneIlacId" />
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Muayene</label>
+            <select asp-for="MuayeneId" class="form-select" required>
+                @foreach (var m in muayeneler)
+                {
+                    <option value="@m.MuayeneId">#@m.MuayeneId - @(m.Tarih?.ToString("dd.MM.yyyy") ?? "-") - @(m.Koy?.KoyAdi ?? "-")</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">İlaç</label>
+            <select asp-for="IlacId" class="form-select" required>
+                @foreach (var ilac in ilaclar)
+                {
+                    <option value="@ilac.IlacId">@ilac.Ad (Stok: @ilac.StokMiktari)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Adet</label>
+            <input type="number" asp-for="Adet" class="form-control" min="1" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Toplam Ücret (₺)</label>
+            <input type="number" step="0.01" name="Ucret" value="@Model.Ucret.ToString("0.00", CultureInfo.InvariantCulture)" class="form-control" required />
+        </div>
+        <div class="col-12 text-end">
+            <a asp-action="Index" class="btn btn-secondary me-2">İptal</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Kaydet</button>
+        </div>
+    </form>
+</div>
